@@ -1,0 +1,1 @@
+O sistema será desenvolvido utilizando React e Java. 
