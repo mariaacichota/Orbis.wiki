@@ -5,6 +5,9 @@ O Sistema de Gestão de Eventos é uma plataforma projetada para facilitar o pla
 # Objetivo de Aprendizagem
 
 ● Implementação de um sistema de criação, promoção e gerenciamento de eventos;
+
 ● Integração de funcionalidades de pagamento para venda de ingressos e inscrições;
+
 ● Desenvolvimento de uma interface intuitiva para os participantes, com busca e filtros de eventos;
+
 ● Gestão de participantes e comunicação entre organizadores e inscritos.
