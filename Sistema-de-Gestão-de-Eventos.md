@@ -1,6 +1,6 @@
 # Descrição
 
-O Sistema de Gestão de Eventos é uma plataforma projetada para facilitar o planejamento, organização e gestão de eventos de diferentes tipos, como conferências, shows, workshops, palestras, e outros. Ele permite que os organizadores criem, publiquem e promovam ventos, vendam ingressos, e gerenciem o fluxo de inscrições e participantes. Por outro lado, os participantes podem visualizar eventos disponíveis, comprar ingressos, se inscrever em atividades e acompanhar informações relevantes sobre o evento (data, local, palestrantes, programação, etc.). O sistema visa fornecer uma gestão simplificada e eficiente tanto para os organizadores quanto para os participantes, com funcionalidades de pagamento, comunicação e feedback.
+O Sistema de Gestão de Eventos é uma plataforma desenvolvida para otimizar o planejamento, organização e administração de eventos de diversos tipos, como conferências, shows, workshops, palestras, entre outros. A plataforma permite que organizadores criem, publiquem e promovam eventos, vendam ingressos e gerenciem o fluxo de inscrições e participantes. Além disso, os participantes podem visualizar os eventos disponíveis, comprar ingressos, se inscrever em atividades e acompanhar informações relevantes, como data, local, palestrantes e programação. O sistema tem como objetivo proporcionar uma gestão eficiente e simplificada, atendendo tanto organizadores quanto participantes, com funcionalidades voltadas para pagamento, comunicação e feedback.
 
 # Objetivo de Aprendizagem
 
@@ -15,35 +15,31 @@ O Sistema de Gestão de Eventos é uma plataforma projetada para facilitar o pla
 # Funcionalidades Principais
 
 ## Cadastro e Autenticação de Usuários
-Os usuários podem criar uma conta no sistema, tanto como participantes quanto
-como organizadores de eventos.Haverá uma funcionalidade de login com autenticação por e-mail, senha e possibilidade de login social (Google, Facebook, etc.). Por fim, os perfis de usuários onde podem gerenciar eventos, inscrições, e visualizar o histórico de participação.
+Os usuários podem criar uma conta no sistema, podendo se registrar como participantes ou organizadores de eventos. A plataforma oferece login com autenticação por e-mail, senha e a opção de login social (Google, Facebook, etc.). Além disso, cada usuário possui um perfil onde pode gerenciar seus eventos, inscrições e consultar o histórico de participação.
 
 ## Criação e Gerenciamento de Eventos
-Organizadores podem criar eventos com detalhes como título, descrição, data, horário, local, palestrantes, atividades, e imagens. Haverá a inclusão de categorias e tags para organizar os eventos (ex: Tecnologia, Música, Educação, etc.). Definição de tipos de ingressos (inteira, meia-entrada, VIP, etc.) com preços variados e possíveis descontos, e de capacidade máxima do evento e quantidade de ingressos disponíveis
-para venda.
+Os organizadores têm a capacidade de criar eventos com informações detalhadas, como título, descrição, data, horário, local, palestrantes, atividades e imagens. O sistema permitirá a inclusão de categorias e tags para organizar os eventos (ex: Tecnologia, Música, Educação, etc.). Os organizadores também poderão definir tipos de ingressos (inteira, meia-entrada, VIP, etc.), com preços variados, descontos, capacidade máxima do evento e a quantidade de ingressos disponíveis para venda.
 
 ## Venda de Ingressos e Inscrição
-O sistema permite a venda de ingressos online, com integração a sistemas de pagamento como PayPal, Stripe, ou gateways locais (ex: PagSeguro, MercadoPago). Os participantes podem escolher o tipo de ingresso, realizar o pagamento e receber a confirmação de compra. O envio de ingressos será feito por email (com QR Code ou código de barras) para facilitar o check-in no evento. Haverá a opção para ingressos gratuitos ou com diferentes faixas de preços (ex: ingressos para atividades extras ou workshops dentro do evento principal).
+A plataforma oferece a funcionalidade de venda de ingressos online, com integração a sistemas de pagamento como PayPal, Stripe ou gateways locais (ex: PagSeguro, MercadoPago). Os participantes poderão escolher o tipo de ingresso, efetuar o pagamento e receber a confirmação de compra. O envio de ingressos será feito por e-mail (com QR Code ou código de barras) para facilitar o check-in no evento. Também será possível oferecer ingressos gratuitos ou com diferentes faixas de preços, como ingressos para atividades extras ou workshops dentro do evento principal.
 
 ## Agenda e Programação do Evento
-Há a visualização da programação completa do evento, incluindo palestras,
-workshops, sessões de networking, etc. A organização de eventos é feita em diferentes sessões, com horários específicos para cada atividade. A funcionalidade de "favoritar" atividades ou programações específicas serve para que os participantes não percam eventos importantes.
+O sistema proporciona a visualização da programação completa do evento, incluindo palestras, workshops, sessões de networking, entre outras atividades. A organização do evento será feita em diferentes sessões, com horários definidos para cada atividade. A funcionalidade de "favoritar" permite que os participantes selecionem atividades ou programações específicas para não perder eventos importantes.
 
 ## Sistema de Inscrições
-Os participantes podem se inscrever em atividades específicas dentro do evento (ex: workshops, sessões temáticas). Há a limitação de inscrições por atividade (quando necessário), com controle de capacidade e lista de espera. O gerenciamento das inscrições é feita pelos organizadores, com possibilidade de cancelar ou transferir inscrições.
+Os participantes poderão se inscrever em atividades específicas dentro do evento, como workshops ou sessões temáticas. Quando necessário, haverá limitação de inscrições por atividade, com controle de capacidade e lista de espera. Os organizadores poderão gerenciar as inscrições, com possibilidade de cancelamento ou transferência.
 
 ## Gestão de Participantes
-Acesso à lista de participantes inscritos, com a capacidade de exportar dados
-para relatórios (ex: CSV, PDF). Há a ferramenta para confirmar ou cancelar inscrições de participantes. O gerenciamento de participantes VIP ou especiais, serve para que estes tenham acesso à funcionalidades de entrada prioritária ou acesso restrito.
+Os organizadores terão acesso à lista de participantes inscritos, podendo exportar os dados para relatórios (ex: CSV, PDF). A plataforma oferece funcionalidades para confirmar ou cancelar inscrições de participantes, além de permitir o gerenciamento de participantes VIP ou especiais, garantindo acesso a funcionalidades exclusivas, como entrada prioritária ou áreas restritas.
 
 ## Notificações e Comunicação
-Notificações automáticas são enviadas por e-mail ou dentro da plataforma sobre mudanças de horário, novas atividades ou atualizações do evento. Há o sistema de comunicação direta entre organizadores e participantes, para enviar informações importantes antes e durante o evento (ex: mudanças de sala, informações de última hora), lembretes sobre a data e horário de início do evento ou de atividades específicas também são enviadas.
+O sistema enviará notificações automáticas por e-mail ou diretamente na plataforma, informando sobre mudanças de horário, novas atividades ou atualizações do evento. A comunicação direta entre organizadores e participantes estará disponível para enviar informações importantes antes e durante o evento, como mudanças de sala, informações de última hora ou lembretes sobre horários de início do evento e atividades específicas.
 
 ## Check-in no Evento
-Há o sistema de check-in para registrar a chegada dos participantes, utilizando QR Code, código de barras ou aplicativo de escaneamento. A funcionalidade de check-in para permitir o controle da entrada dos participantes e evitar fraudes. A opção de check-in online antecipado ou presencial no evento, dependendo da preferência do organizador.
+A plataforma oferece um sistema de check-in para registrar a chegada dos participantes, utilizando QR Code, código de barras ou um aplicativo de escaneamento. O check-in permitirá o controle de entrada, evitando fraudes. Os organizadores poderão escolher entre check-in online antecipado ou presencial no evento, conforme sua preferência.
 
 ## Feedback e Avaliações
-Após o evento, os participantes podem avaliar as palestras, workshops e a experiência geral. Há a coleta de feedbacks sobre a organização do evento, satisfação dos participantes e qualidade das atividades realizadas, a partir disso, relatórios de feedback para os organizadores, permitindo melhorias nas edições futuras.
+Após o evento, os participantes poderão avaliar palestras, workshops e a experiência geral. O sistema coletará feedbacks sobre a organização do evento, a satisfação dos participantes e a qualidade das atividades realizadas. Esses feedbacks serão transformados em relatórios para os organizadores, permitindo melhorias nas edições futuras.
 
 ## Painel de Administração e Relatórios
-O Painel de administração serve para os organizadores gerenciarem os eventos, editar informações, visualizar participantes e vendas de ingressos. Os relatórios detalhados são gerados sobre vendas de ingressos, número de participantes, feedback recebido, entre outros. As estatísticas também são geradas, considerando o sucesso do evento, como ingressos vendidos por tipo, ocupação das atividades, e taxas de comparecimento.
+O painel de administração oferece aos organizadores as ferramentas necessárias para gerenciar os eventos, editar informações, visualizar participantes e monitorar vendas de ingressos. Relatórios detalhados serão gerados, abrangendo vendas de ingressos, número de participantes, feedback recebido e outros dados relevantes. Além disso, as estatísticas do evento serão apresentadas, como tipos de ingressos vendidos, ocupação das atividades e taxas de comparecimento.
