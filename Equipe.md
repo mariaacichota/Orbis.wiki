@@ -1,16 +1,19 @@
 ## Integrantes e Cargos
+_As rodadas de cargos são organizadas a partir do período dos TPs disponibilizados._
+
 Período de 06/02 até 06/03
 
-Ana Galvão
+> Ana Galvão
 
-Ariel Alves (Arquiteto)
+> Ariel Alves (Arquiteto)
 
-Eduardo Abrahão
+> Eduardo Abrahão
 
-Eduardo Kolberg
+> Eduardo Kolberg
 
-Maria Cichota (Team Lead)
+> Maria Cichota (Team Lead)
 
-Raquel Braga (Tester)
+> Raquel Braga (Tester)
+> Wendel Lopes
 
-Wendel Lopes
+
