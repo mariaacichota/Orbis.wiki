@@ -14,6 +14,7 @@ Período de 06/02 até 06/03
 > Maria Cichota (Team Lead)
 
 > Raquel Braga (Tester)
+
 > Wendel Lopes
 
 
