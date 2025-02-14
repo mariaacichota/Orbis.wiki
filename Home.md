@@ -1,1 +1,16 @@
-Welcome to the PB-Sistema-de-Gestao-de-Eventos wiki!
+## Integrantes e Cargos
+Período de 06/02 até 06/03
+
+Ana Galvão
+
+Ariel Alves (Arquiteto)
+
+Eduardo Abrahão
+
+Eduardo Kolberg
+
+Maria Cichota (Team Lead)
+
+Raquel Braga (Tester)
+
+Wendel Lopes
