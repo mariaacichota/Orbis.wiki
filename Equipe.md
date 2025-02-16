@@ -7,9 +7,9 @@ _As rodadas de cargos são organizadas a partir do período dos TPs disponibiliz
 
 > Ariel Alves (Arquiteto)
 
-> Eduardo Abrahão
+> Eduardo Abrahão (Analista de Requisitos)
 
-> Eduardo Kolberg
+> Eduardo Kolberg (Developer)
 
 > Maria Cichota (Team Lead)
 
