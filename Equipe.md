@@ -3,7 +3,7 @@ _As rodadas de cargos são organizadas a partir do período dos TPs disponibiliz
 
 ## Período de 06/02 até 06/03
 
-> Ana Galvão
+> Ana Galvão (Tester)
 
 > Ariel Alves (Arquiteto)
 
@@ -15,6 +15,6 @@ _As rodadas de cargos são organizadas a partir do período dos TPs disponibiliz
 
 > Raquel Braga (Tester)
 
-> Wendel Lopes
+> Wendel Lopes (Developer)
 
 
