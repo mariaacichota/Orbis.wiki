@@ -18,3 +18,19 @@ _As rodadas de cargos são organizadas a partir do período dos TPs disponibiliz
 > Wendel Lopes (Developer)
 
 
+
+## Período de 07/03 até 07/04
+
+> Ana Galvão (Backend)
+
+> Ariel Alves (Arquiteto - Front)
+
+> Eduardo Abrahão (Backend)
+
+> Eduardo Kolberg (Backend)
+
+> Maria Cichota (Team Lead - Backend)
+
+> Raquel Braga (Front)
+
+> Wendel Lopes (Tester)
