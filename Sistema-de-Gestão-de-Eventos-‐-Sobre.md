@@ -43,3 +43,11 @@ Após o evento, os participantes poderão avaliar palestras, workshops e a exper
 
 ## Painel de Administração e Relatórios
 O painel de administração oferece aos organizadores as ferramentas necessárias para gerenciar os eventos, editar informações, visualizar participantes e monitorar vendas de ingressos. Relatórios detalhados serão gerados, abrangendo vendas de ingressos, número de participantes, feedback recebido e outros dados relevantes. Além disso, as estatísticas do evento serão apresentadas, como tipos de ingressos vendidos, ocupação das atividades e taxas de comparecimento.
+
+## Especificações da Implementação do Sistema
+### Backend
+O Back-End do projeto utilizou Java como tecnologia principal. Junto a essa linguagem, foram utilizados: Spring Boot, Spring Security, Spring Data JPA
+Spring Boot, Hibernate Validator, Maven, H2, PostgreSQL e Lombok. 
+
+### Frontend
+O Front-End do projeto utilizou React.js como tecnologia principal. Junto a essa linguagem, foram utilizados: APIs, React Router DOM, CSS Modules, DevOps, Docker e Docker Compose, e Kubernetes.
