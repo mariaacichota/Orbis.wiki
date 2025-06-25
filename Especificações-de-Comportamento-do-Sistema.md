@@ -3,29 +3,39 @@
 Aqui você encontra uma descrição do comportamento esperado de cada funcionalidade do Orbis.
 
 
-## 1.1 Autenticação
+## 1.1 Autenticação e Gerenciamento de Usuário
 
-Objetiva garantir que apenas usuários legítimos tenham acesso aos recursos do sistema, conseguindo distinguir quem é quem e confirmar se o usuário é realmente quem afirma ser.
-
-A autenticação utiliza o padrão **JWT (JSON Web Token)**, tornando a aplicação **stateless** e permitindo que cada requisição carregue sua própria prova de identidade. O JWT é gerado, assinado e validado usando uma chave secreta configurada em variáveis de ambiente, garantindo:
+A autenticação objetiva garantir que apenas usuários legítimos tenham acesso aos recursos do sistema, conseguindo distinguir quem é quem e confirmar se o usuário é realmente quem afirma ser. Ela utiliza o padrão **JWT (JSON Web Token)**, tornando a aplicação **stateless** e permitindo que cada requisição carregue sua própria prova de identidade. O JWT é gerado, assinado e validado usando uma chave secreta configurada em variáveis de ambiente, garantindo:
 - **Assinatura**: apenas o servidor pode emitir tokens válidos.  
 - **Validade Temporal**: tokens expiram após tempo configurável.  
 - **Autocontenção**: contém informações mínimas (username, roles) para autorização sem consultas extras ao banco.
 
-### CLASSES ENVOLVIDAS NA AUTENTICAÇÃO
+O sistema Orbis permite o cadastramento de usuários, bem como a listagem, consulta, atualização e exclusão de usuários.
 
-A classe `AuthController` é responsável por fazer a autenticação Spring e por definir os endpoints `sign-in` (POST /api/auth/login) e `sign-up` (POST /api/auth/register).
+### CLASSES ENVOLVIDAS
 
-A classe `SecurityConfig` configura os filtros do Spring Security, inclusive o JWT, e define quais rotas (endpoints) são públicas e quais exigem autenticação. As rotas `/api/auth/**`, `/oauth2/**`, `/login/**` são públicas e liberadas para registro, login e OAuth2. OPTIONS é liberada em todas as rotas (preflight CORS) e o GET /events é permitido publicamente. Todas as outras rotas exigem autenticação via JWT.
+A classe **`AuthController`** é responsável por fazer a autenticação Spring e por definir os endpoints `sign-in` (POST /api/auth/sing-in) e `sign-up` (POST /api/auth/sing-up).
 
-A classe `JwtTokenProvider` é responsável por gerar o token, validá-lo e extrair o nome de usuário do token.
+A classe **`SecurityConfig`** configura os filtros do Spring Security, inclusive o JWT, e define quais rotas (endpoints) são públicas e quais exigem autenticação. As rotas `/api/auth/**`, `/oauth2/**`, `/login/**` são públicas e liberadas para registro, login e OAuth2. OPTIONS é liberada em todas as rotas (preflight CORS) e o GET /events é permitido publicamente. Todas as outras rotas exigem autenticação via JWT.
 
-A classe `JwtAuthenticationFilter` estende `OncePerRequestFilter`, assegurando uma única execução por requisição. Ela auxilia o Spring Security na extração das credenciais presentes no header e a validar o token em cada requisição. Resumidamente, essa classe extrai o header `Authorization` e chama `validateToken(...)`. Em caso de sucesso, chama `getUsernameFromToken(...)`, usa o `username` para obter `UserDetails` via `CustomUserDetailsService`, constrói um `Authentication` e popula o `SecurityContext`.
+A classe **`JwtTokenProvider`** é responsável por gerar o token, validá-lo e extrair o nome de usuário do token.
 
-A classe `CustomUserDetailsService` implementa a interface Spring UserDetailsService. É responsável por buscar o `user` no banco através do e-mail e construir um objeto `UserDeatils` com senha criptografada e lista de GrantedAuthority a partir das roles.
+A classe **`JwtAuthenticationFilter`** estende `OncePerRequestFilter`, assegurando uma única execução por requisição. Ela auxilia o Spring Security na extração das credenciais presentes no header e a validar o token em cada requisição. Resumidamente, essa classe extrai o header `Authorization` e chama `validateToken(...)`. Em caso de sucesso, chama `getUsernameFromToken(...)`, usa o `username` para obter `UserDetails` via `CustomUserDetailsService`, constrói um `Authentication` e popula o `SecurityContext`.
+
+A classe **`CustomUserDetailsService`** implementa a interface Spring `UserDetailsService`. É responsável por buscar o `user` no banco através do e-mail e construir um objeto `UserDeatils` com senha criptografada e lista de GrantedAuthority a partir das roles.
+
+A classe **`User`** é uma entidade de domínio que representa o usuário, gerando a tabela users com os campos `id`, `email`, `password`, `name` e `role`. Ela também possui dois relacionamentos ManyToMany, um com a tabela de organizadores e outro com a de participantes.
+
+O ENUM **`Role`** define os perfis de acesso (`ROLE_USER`, `ROLE_ORGANIZER`, `ROLE_ADMIN`), sendo utilizado para validar se o usuário pode ou não acessar determinados endpoints.
+
+A interface **`UserRepository`** adiciona os métodos `Optional<User> findByEmail(String email)`, `boolean existsByEmail(String email)` e `User findByEmail(String email)`.
+
+A classe **`UserService`** é a responsável pela lógica de negócio dos usuários, ou seja, criar (`createUser`, excluir (`deleteUser`), alterar (`updateUser`), buscar (`getUserByEmail`, `getUserById`), listar (`getAllUsers`). Bem como por fazer validações de duplicidade e mapeamento para DTOs.
+
+A classe **`UserController`** estabelece os endpoints REST para o gerenciamento dos usuários (ex.: `GET /api/users/{id}`, `PUT /api/users/{id}`, `DELETE /api/users/{id}`), valida payloads com DTOs e converte exceções em respostas HTTP apropriadas.
 
 
-### ENDPOINTS DE CADASTRO E LOGIN
+### ENDPOINTS DE AUTENTICAÇÃO (CADASTRO E LOGIN)
 
 1.  Sign-Up (Cadastro)
 
@@ -125,6 +135,18 @@ A classe `CustomUserDetailsService` implementa a interface Spring UserDetailsSer
 4. **Validação**: `JwtAuthenticationFilter` intercepta, valida e popula `SecurityContextHolder`.  
 5. **Autorização**: controllers consultam `SecurityContextHolder.getAuthentication().getAuthorities()` para permitir ou negar acesso.
 
+
+### ENDPOINTS DE GERENCIAMENTO DE USUÁRIO
+
+| Operação           | URL                    | Método | Request Body         | Response       | Códigos HTTP         |
+|--------------------|------------------------|--------|----------------------|----------------|----------------------|
+| Listar usuários    | `GET /api/users`       | GET    | —                    | `List<UserDTO>`| 200 OK               |
+| Obter usuário      | `GET /api/users/{id}`  | GET    | —                    | `UserDTO`      | 200 OK / 404         |
+| Criar usuário      | `POST /api/users`      | POST   | `CreateUserRequest`  | `UserResponse` | 201 Created / 400    |
+| Atualizar usuário  | `PUT /api/users/{id}`  | PUT    | `UpdateUserRequest`  | `UserResponse` | 200 OK / 400 / 404   |
+| Excluir usuário    | `DELETE /api/users/{id}`| DELETE | —                    | —              | 204 No Content / 404 |
+
+
 ---
 
 ## 1.2 Gerenciamento de Eventos
@@ -142,6 +164,12 @@ A classe `EventService` é quem lida com a lógica de negócio dos eventos. Ela 
 Cabe destacar que essa classe `EventService` e a interface `EventRepository` são responsáveis por fornecer a persistência e o resgate de informações relacionadas aos eventos no repositório. 
 
 A classe `EventDTO` é quem representa/mapeia o payload de criação/atualização de eventos, com validações JSR-303 (`@NotBlank`, `@Future`, `@Positive`) sobre campos como `title`, `description`, `date`, `location`, `organizerId`, `maxTickets` e `baseTicketPrice`, garantindo que dados inválidos não alcancem o serviço.
+
+A classe `Category` é uma entidade de domínio que mapeia a tabela CATEGORIES, armazenando um id e o nome da categoria, utilizando o unique = true para que não existam duas categorias com o mesmo nome. Essa entidade é utilizada para classificarmos os eventos em categorias diferentes (relação ManyToMany com Event).
+
+A classe `Tag` é uma entidade de domínio que mapeia a tabela TAGS, armazenando um id e o nome da tag, utilizando o unique = true para que não existam duas tags com o mesmo nome. Essa entidade é utilizada para que possamos filtrar os eventos por tags diferentes (relação ManyToMany com Event).
+
+As interfaces `CategoryRepository` e `TagRepository` estendem `JpaRepository` e adicionam o método `findByName(String name)`. Isso facilita no serviço de criação/atualização de eventos sem duplicações de registros, pois se mantém uma lista controlada de termos.
 
 
 ### ENDPOINTS
