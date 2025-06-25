@@ -12,7 +12,7 @@ A autenticação objetiva garantir que apenas usuários legítimos tenham acesso
 
 O sistema Orbis permite o cadastramento de usuários, bem como a listagem, consulta, atualização e exclusão de usuários.
 
-### CLASSES ENVOLVIDAS
+### 2.1.1. Classes envolvidas
 
 A classe **`AuthController`** é responsável por fazer a autenticação Spring e por definir os endpoints `sign-in` (POST /api/auth/sing-in) e `sign-up` (POST /api/auth/sing-up).
 
@@ -35,7 +35,7 @@ A classe **`UserService`** é a responsável pela lógica de negócio dos usuár
 A classe **`UserController`** estabelece os endpoints REST para o gerenciamento dos usuários (ex.: `GET /api/users/{id}`, `PUT /api/users/{id}`, `DELETE /api/users/{id}`), valida payloads com DTOs e converte exceções em respostas HTTP apropriadas.
 
 
-### 2.1.1. Endpoints de autenticação (CADASTRO E LOGIN)
+### 2.1.2. Endpoints de autenticação (CADASTRO E LOGIN)
 
 1.  Sign-Up (Cadastro)
 
@@ -95,7 +95,7 @@ A classe **`UserController`** estabelece os endpoints REST para o gerenciamento 
   3. `userService.getUserByEmail(...)` para montar resposta.
 
 
-### 2.1.2. Regras de negócio da autenticação
+### 2.1.3. Regras de negócio da autenticação
 
 | Regra                                   | Descrição                                                                                                                                        | Arquivo / Localização                                                                                                             |
 |-----------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
@@ -114,7 +114,7 @@ A classe **`UserController`** estabelece os endpoints REST para o gerenciamento 
 | **Carregamento de usuário para autorização** | Para qualquer token válido, recarrega o usuário (e suas roles) via `CustomUserDetailsService` para montar as authorities.                         | `CustomUserDetailsService.loadUserByUsername(String)` em<br/>`backend/src/main/java/br/com/orbis/Orbis/service/CustomUserDetailsService.java` |
 
 
-### 2.1.3. Fluxo resumido da autenticação
+### 2.1.4. Fluxo resumido da autenticação
 
 1. Login chama AuthController.login() → autentica credenciais.
 2. Gera JWT e retorna ao cliente.
@@ -124,7 +124,7 @@ A classe **`UserController`** estabelece os endpoints REST para o gerenciamento 
 6. Controllers acessam SecurityContextHolder.getContext().getAuthentication() para saber quem é o usuário e suas roles.
 
 
-### 2.1.4. Fluxo de processamento da autenticação
+### 2.1.5. Fluxo de processamento da autenticação
 
 1. **Cadastro**: `AuthController.signUp()` → `UserService.createUser()` → `AuthenticationManager` → gera e retorna JWT.  
 2. **Login**: `AuthController.signIn()` → autenticação via Spring Security → token gerado.  
@@ -136,7 +136,7 @@ A classe **`UserController`** estabelece os endpoints REST para o gerenciamento 
 5. **Autorização**: controllers consultam `SecurityContextHolder.getAuthentication().getAuthorities()` para permitir ou negar acesso.
 
 
-### 2.1.5. Endpoints de gerenciamento de usuário
+### 2.1.6. Endpoints de gerenciamento de usuário
 
 | Operação           | URL                    | Método | Request Body         | Response       | Códigos HTTP         |
 |--------------------|------------------------|--------|----------------------|----------------|----------------------|
