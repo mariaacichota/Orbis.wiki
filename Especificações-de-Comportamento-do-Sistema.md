@@ -135,13 +135,13 @@ O sistema Orbis permite ao usuário criar, listar, consultar, atualizar e exclui
 
 A classe `Event` é uma entidade de domínio que representa o ingresso no sistema. É ela quem gera a tabela de eventos com seus atributos e relacionamentos (`@ManyToOne` com `User organizer`, `@ManyToMany` com `List<User> participants`, `@ManyToMany` com `List<Category>` e `@ManyToMany` com `List<Tag>`).
 
-A classe `EventController` é quem define todos os endpoints REST para as operações relacionadas aos eventos, como o CRUD (criar, ler, atualizar e excluir eventos), adicionar um participante, pesquisar um evento por organizador, etc. Ela também valida payloads, extrai partes multipart ou JSON puro, registra logs e traduz exceções (I/O, argumentos inválidos) em `ResponseEntity`.
+A classe `EventController` é quem define todos os endpoints REST para as operações relacionadas aos eventos, como o CRUD (criar, ler, atualizar e excluir eventos), adicionar um participante, pesquisar um evento por organizador, etc. Ela também valida, com o auxílio da classe `EventDTO`, os corpos das requisições HTTP (payloads), extrai partes multipart ou JSON puro, registra logs e traduz exceções (I/O, argumentos inválidos) em `ResponseEntity`.
 
 A classe `EventService` é quem lida com a lógica de negócio dos eventos. Ela é responsável por converter `EventDTO` na entidade `Event` e também por validar que apenas usuários com o role **ORGANIZER** possam criar, atualizar ou excluir eventos. Ela também executa a validação de regras como máximo de ingressos ou se um evento já existe, lançando as exceções pertinentes se for o caso. 
 
-Cabe destacar que essa classe e a interface `EventRepository` são responsáveis por fornecer a persistência e o resgate de informações relacionadas aos eventos no repositório. 
+Cabe destacar que essa classe `EventService` e a interface `EventRepository` são responsáveis por fornecer a persistência e o resgate de informações relacionadas aos eventos no repositório. 
 
-A classe `EventDTO` é quem mapeia o payload de criação/atualização de eventos, com validações JSR-303 (`@NotBlank`, `@Future`, `@Positive`) sobre campos como `title`, `description`, `date`, `location`, `organizerId`, `maxTickets` e `baseTicketPrice`, garantindo que dados inválidos não alcancem o serviço.
+A classe `EventDTO` é quem representa/mapeia o payload de criação/atualização de eventos, com validações JSR-303 (`@NotBlank`, `@Future`, `@Positive`) sobre campos como `title`, `description`, `date`, `location`, `organizerId`, `maxTickets` e `baseTicketPrice`, garantindo que dados inválidos não alcancem o serviço.
 
 
 ### ENDPOINTS
@@ -157,6 +157,30 @@ A classe `EventDTO` é quem mapeia o payload de criação/atualização de event
 
 
 ### REGRAS DE NEGÓCIO
+
+| Regra                                                        | Descrição                                                                                                                                             | Localização / Implementação                                                                                                                  |
+|--------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Somente ORGANIZER pode criar eventos**                     | Apenas usuários cujo `User.role == Role.ORGANIZER` podem criar novos eventos.                                                                          | Checagem em `EventService.createEvent(...)` — lança `IllegalArgumentException` se não for organizer.                                          |
+| **Somente ORGANIZER pode atualizar eventos**                 | Apenas o organizador original de um evento pode atualizá-lo.                                                                                          | `EventService.updateEvent(eventId, dto, image, organizerId)` verifica se `organizerId` bate com o do evento; lança `IllegalArgumentException`. |
+| **Somente ORGANIZER pode excluir eventos**                   | Apenas o organizador original de um evento pode excluí-lo.                                                                                            | `EventService.deleteEvent(eventId, organizerId)` valida ownership antes de chamar `repository.deleteById()`.                                   |
+| **Evento deve existir para operações de leitura/alteração**  | Toda chamada a `GET /events/{id}`, `PUT /events/{id}` ou `DELETE /events/{id}` lança 404 se não houver evento com aquele ID.                         | `service.getEventById(id).orElseThrow(...)` no controller retorna `ResponseEntity.notFound()`.                                                |
+| **`organizerId` obrigatório em payload de criação/atualização** | Ao criar ou atualizar via JSON, o DTO deve conter `organizerId`; ausência desse campo → 400 Bad Request.                                               | No controller, `eventToCreate.getOrganizerId()` ou `eventToUpdate.getOrganizerId()` usado para buscar `User`; null → `IllegalArgumentException`. |
+| **Título, descrição e local obrigatórios**                   | Os campos `title`, `description` e `location` não podem ser nulos ou em branco.                                                                       | Anotações `@NotBlank` em `EventDTO` (DTO de criação/atualização).                                                                             |
+| **Data do evento deve ser futura**                           | O campo `date` deve referir-se a uma data posterior ao momento da requisição.                                                                          | Anotação `@Future` em `EventDTO.date`.                                                                                                        |
+| **Limite de ingressos**                                      | Cada evento define `maxTickets`; ao adicionar participante, se `participants.size() ≥ maxTickets`, retorna 400 com mensagem.                           | Verificação em `EventController.addParticipant(...)` antes de chamar `service.addParticipant()`.                                              |
+| **Usuário existente para `organizerId` e `participant`**     | Tanto `organizerId` quanto `User` passado em `addParticipant` devem corresponder a usuários presentes no sistema; caso contrário, 400 Bad Request.      | `userService.getUserById(...)` retorna `Optional.empty()` → `IllegalArgumentException`.                                                       |
+| **Suporte a multipart ou JSON puro**                         | O endpoint `POST /events` e `PUT /events/{id}` aceita payload em `multipart/form-data` (com campo `event` e `image`) ou `application/json` (somente DTO). | `@PostMapping(consumes = {"multipart/form-data","application/json"})` e combinação de `@RequestPart` + `@RequestBody` no controlador.         |
+| **Tratamento de erros de imagem**                            | Qualquer `IOException` ao salvar/ler a imagem resulta em HTTP 500 “Erro ao processar imagem do evento”.                                               | `catch (IOException e)` em `createEvent` e `updateEvent` retorna `ResponseEntity.status(500)`.                                                |
+| **Listagem e pesquisa sem restrições**                       | GET `/events`, `/events/organizer/{organizerId}` e `/events/search` retornam todos os eventos ou filtrados sem necessidade de autenticação.           | Métodos `listEvents()`, `listEventsByOrganizer(...)` e `searchEvents(...)` no controller; não há checagem de roles.                            |
+
+
+### RESUMO DO FLUXO DE CRIAÇÃO DE UM EVENTO
+
+1. Cliente → envia JSON ou multipart/form-data (`EventDTO` + opcional `image`).
+2. EventController → recebe o DTO e, se for o caso, a imagem; valida com @Valid; escolhe o payload correto; e invoca `EventService`.
+3. EventService → Valida se há role de organizador; converte DTO em Event; salva a imagem, se for o caso; aplica regras de negócio (limite de ingressos, existência de evento) e chama eventRepository.save(eventEntity) para persistir os dados;
+4. EventRepository → executa o INSERT no banco e retorna a entidade persistida (com ID gerado).
+5. EventController → retorna status HTTP 200 (OK) com o JSON do evento criado.
 
 
 ---
