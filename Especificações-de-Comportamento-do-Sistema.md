@@ -126,3 +126,28 @@ A classe `CustomUserDetailsService` implementa a interface Spring UserDetailsSer
 5. **Autorização**: controllers consultam `SecurityContextHolder.getAuthentication().getAuthorities()` para permitir ou negar acesso.
 
 ---
+
+## 1.2 Gerenciamento de Eventos
+
+O sistema Orbis permite ao usuário criar, listar, consultar, atualizar e excluir eventos.
+
+### CLASSES E ARQUIVOS
+
+| Componente            | Localização                                                                                           |
+|-----------------------|-------------------------------------------------------------------------------------------------------|
+| **EventController**   | `backend/src/main/java/br/com/orbis/Orbis/controller/EventController.java`                            |
+| **EventService**      | `backend/src/main/java/br/com/orbis/Orbis/service/EventService.java`                                  |
+| **EventRepository**   | `backend/src/main/java/br/com/orbis/Orbis/repository/EventRepository.java`                            |
+| **EventDTO**          | `backend/src/main/java/br/com/orbis/Orbis/dto/EventDTO.java`                                          |
+
+
+### ENDPOINTS
+
+
+
+### REGRAS DE NEGÓCIO
+
+
+---
+
+## 1.3 Gerenciamento de Ingressos
