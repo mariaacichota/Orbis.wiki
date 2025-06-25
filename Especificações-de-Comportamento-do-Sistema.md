@@ -187,21 +187,42 @@ A classe `EventDTO` é quem representa/mapeia o payload de criação/atualizaç�
 
 ## 1.3 Gerenciamento de Ingressos
 
-O sistema Orbis...
+O sistema Orbis também permite a venda e o gerenciamento dos ingressos.
 
 ### CLASSES ENVOLVIDAS NO GERENCIAMENTO DE INGRESSOS
 
-A classe `Ticket` é
+A classe `Ticket` é a entidade de domínio que representa o ingresso, sendo a que faz o mapeamento dele para a tabela SQL TICKETS, armazenando, id, tipo de ingresso e preço, bem como as relações dessa tabela com evento (ManyToOne) e usuário (ManytoOne).
 
-A classe `TicketController` é
+A classe `TicketType` é um ENUM que define diferentes tipos de ingresso (FULL, HALF, VIP, STUDENT, FREE) e encapsula a lógica de cálculo do preço com base numa taxa multiplicadora de acordo com o tipo do ingresso.
 
-A classe `TicketService` é
+A classe `TicketController` é a responsável por definir o endpoint REST para a venda dos ingressos. Utiliza a classe ResponseEntity do Spring para encapsular o que será retornado ao cliente HTTP, se houve sucesso, falha ou erro na compra do ingresso.
 
-A interface `TicketRepository` é
+A classe `TicketService` é a responsável pela lógica da venda de ingressos. Ela carrega um `Event` e um `User`, verifica se há ingressos disponíveis e cria e persiste novas instâncias de `Ticket`.
+
+A interface `TicketRepository` auxilia a classe `TicketService` na persistência de dados no repositório e adiciona um método para saber quantos ingressos já foram vendidos para um evento específico.
 
 
 ### ENDPOINTS
 
+- POST /events/{eventId}/tickets (venda de ingressos)
+
+
+### FLUXO RESUMIDO DA VENDA DE INGRESSOS
+1. Cliente → faz POST em /events/{eventId}/tickets?userId={userId}&type={type}.
+2. TicketController.sellTicket(...) → chama ticketService.processTicketSale(...).
+3. TicketService → busca Event e User no banco; conta ingressos já vendidos via ticketRepository.countByEventId(eventId); se ainda há vaga, instancia new Ticket(type, event, user); calcula preço (type.calculatePrice(event.getBaseTicketPrice())); e persiste com ticketRepository.save(...).
+4. TicketController → retorna 200 OK com mensagem de sucesso (ou erro com status apropriado).
 
 
 ### REGRAS DE NEGÓCIO
+
+| Regra                                                    | Descrição                                                                                                                                             | Localização / Implementação                                                                                              |
+|----------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|
+| **Evento deve existir**                                  | Antes de vender, `TicketService` busca o `Event` por `eventId`; se não encontrado, lança `IllegalStateException("Event not found")`.                  | `TicketService.processTicketSale(...)` em `backend/src/main/java/br/com/orbis/Orbis/service/TicketService.java`          |
+| **Usuário deve existir**                                 | Antes de vender, `TicketService` busca o `User` por `userId`; se não encontrado, lança `IllegalStateException("User not found")`.                    | `TicketService.processTicketSale(...)` em `TicketService.java`                                                           |
+| **Ingressos disponíveis**                                | Conta ingressos vendidos com `ticketRepository.countByEventId(eventId)`; só permite venda se for `< event.getMaxTickets()`, caso contrário lança `IllegalStateException("No tickets available")`. | `TicketService.processTicketSale(...)` usando `TicketRepository.countByEventId(...)` in `backend/src/main/java/br/com/orbis/Orbis/repository/TicketRepository.java` |
+| **Tipo de ingresso válido**                              | O parâmetro `type` é convertido para o enum `TicketType`; valores inválidos resultam em 400 Bad Request automático pelo Spring.                       | `@RequestParam TicketType type` no `TicketController.sellTicket` em `backend/src/main/java/br/com/orbis/Orbis/controller/TicketController.java` |
+| **Cálculo de preço pelo tipo de ingresso**               | O preço final é calculado chamando `type.calculatePrice(event.getBaseTicketPrice())`, aplicando a taxa multiplicadora do enum.                        | `TicketService.processTicketSale(...)` em `TicketService.java`                                                           |
+| **Persistência de cada venda**                           | Cada venda cria uma instância de `Ticket` com `event`, `user`, `type` e `price`, e persiste via `ticketRepository.save(...)`.                        | `ticketRepository.save(...)` em `TicketService.java`                                                                     |
+| **Tratamento de exceções de negócio**                    | `IllegalStateException` lançado pelo serviço é capturado no controller e mapeado para **400 Bad Request** com mensagem de erro clara.                 | `catch (IllegalStateException e)` em `TicketController.sellTicket(...)` em `TicketController.java`                       |
+| **Tratamento de erros inesperados**                      | Qualquer outra exceção é capturada e retorna **500 Internal Server Error** com mensagem genérica de falha inesperada.                                  | `catch (Exception e)` em `TicketController.sellTicket(...)`                                                              |
