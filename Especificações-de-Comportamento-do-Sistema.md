@@ -1,9 +1,9 @@
-# 1. Especificações de Comportamento do Sistema
+# 2. Especificações de Comportamento do Sistema
 
 Aqui você encontra uma descrição do comportamento esperado de cada funcionalidade do Orbis.
 
 
-## 1.1 Autenticação e Gerenciamento de Usuário
+## 2.1 Autenticação e Gerenciamento de Usuário
 
 A autenticação objetiva garantir que apenas usuários legítimos tenham acesso aos recursos do sistema, conseguindo distinguir quem é quem e confirmar se o usuário é realmente quem afirma ser. Ela utiliza o padrão **JWT (JSON Web Token)**, tornando a aplicação **stateless** e permitindo que cada requisição carregue sua própria prova de identidade. O JWT é gerado, assinado e validado usando uma chave secreta configurada em variáveis de ambiente, garantindo:
 - **Assinatura**: apenas o servidor pode emitir tokens válidos.  
@@ -35,7 +35,7 @@ A classe **`UserService`** é a responsável pela lógica de negócio dos usuár
 A classe **`UserController`** estabelece os endpoints REST para o gerenciamento dos usuários (ex.: `GET /api/users/{id}`, `PUT /api/users/{id}`, `DELETE /api/users/{id}`), valida payloads com DTOs e converte exceções em respostas HTTP apropriadas.
 
 
-### ENDPOINTS DE AUTENTICAÇÃO (CADASTRO E LOGIN)
+### 2.1.1. Endpoints de autenticação (CADASTRO E LOGIN)
 
 1.  Sign-Up (Cadastro)
 
@@ -95,7 +95,7 @@ A classe **`UserController`** estabelece os endpoints REST para o gerenciamento 
   3. `userService.getUserByEmail(...)` para montar resposta.
 
 
-### REGRAS DE NEGÓCIO DA AUTENTICAÇÃO
+### 2.1.2. Regras de negócio da autenticação
 
 | Regra                                   | Descrição                                                                                                                                        | Arquivo / Localização                                                                                                             |
 |-----------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
@@ -114,7 +114,7 @@ A classe **`UserController`** estabelece os endpoints REST para o gerenciamento 
 | **Carregamento de usuário para autorização** | Para qualquer token válido, recarrega o usuário (e suas roles) via `CustomUserDetailsService` para montar as authorities.                         | `CustomUserDetailsService.loadUserByUsername(String)` em<br/>`backend/src/main/java/br/com/orbis/Orbis/service/CustomUserDetailsService.java` |
 
 
-### FLUXO RESUMIDO DA AUTENTICAÇÃO
+### 2.1.3. Fluxo resumido da autenticação
 
 1. Login chama AuthController.login() → autentica credenciais.
 2. Gera JWT e retorna ao cliente.
@@ -124,7 +124,7 @@ A classe **`UserController`** estabelece os endpoints REST para o gerenciamento 
 6. Controllers acessam SecurityContextHolder.getContext().getAuthentication() para saber quem é o usuário e suas roles.
 
 
-### FLUXO DE PROCESSAMENTO DA AUTENTICAÇÃO
+### 2.1.4. Fluxo de processamento da autenticação
 
 1. **Cadastro**: `AuthController.signUp()` → `UserService.createUser()` → `AuthenticationManager` → gera e retorna JWT.  
 2. **Login**: `AuthController.signIn()` → autenticação via Spring Security → token gerado.  
@@ -136,7 +136,7 @@ A classe **`UserController`** estabelece os endpoints REST para o gerenciamento 
 5. **Autorização**: controllers consultam `SecurityContextHolder.getAuthentication().getAuthorities()` para permitir ou negar acesso.
 
 
-### ENDPOINTS DE GERENCIAMENTO DE USUÁRIO
+### 2.1.5. Endpoints de gerenciamento de usuário
 
 | Operação           | URL                    | Método | Request Body         | Response       | Códigos HTTP         |
 |--------------------|------------------------|--------|----------------------|----------------|----------------------|
@@ -149,11 +149,11 @@ A classe **`UserController`** estabelece os endpoints REST para o gerenciamento 
 
 ---
 
-## 1.2 Gerenciamento de Eventos
+## 2.2 Gerenciamento de Eventos
 
 O sistema Orbis permite ao usuário criar, listar, consultar, atualizar e excluir eventos.
 
-### CLASSES ENVOLVIDAS NO GERENCIAMENTO DE EVENTOS
+### 2.2.1. Classes envolvidas no gerenciamento de eventos
 
 A classe `Event` é uma entidade de domínio que representa o ingresso no sistema. É ela quem gera a tabela de eventos com seus atributos e relacionamentos (`@ManyToOne` com `User organizer`, `@ManyToMany` com `List<User> participants`, `@ManyToMany` com `List<Category>` e `@ManyToMany` com `List<Tag>`).
 
@@ -172,7 +172,7 @@ A classe `Tag` é uma entidade de domínio que mapeia a tabela TAGS, armazenando
 As interfaces `CategoryRepository` e `TagRepository` estendem `JpaRepository` e adicionam o método `findByName(String name)`. Isso facilita no serviço de criação/atualização de eventos sem duplicações de registros, pois se mantém uma lista controlada de termos.
 
 
-### ENDPOINTS
+### 2.2.2. Endpoints
 
 - `POST /events` (criação, suporta multipart/form-data e JSON);  
 - `GET /events` (listagem);  
@@ -184,7 +184,7 @@ As interfaces `CategoryRepository` e `TagRepository` estendem `JpaRepository` e 
 - `POST /events/{eventId}/participants` (adicionar participante).  
 
 
-### REGRAS DE NEGÓCIO
+### 2.2.3. Regras de Negócio
 
 | Regra                                                        | Descrição                                                                                                                                             | Localização / Implementação                                                                                                                  |
 |--------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -202,7 +202,7 @@ As interfaces `CategoryRepository` e `TagRepository` estendem `JpaRepository` e 
 | **Listagem e pesquisa sem restrições**                       | GET `/events`, `/events/organizer/{organizerId}` e `/events/search` retornam todos os eventos ou filtrados sem necessidade de autenticação.           | Métodos `listEvents()`, `listEventsByOrganizer(...)` e `searchEvents(...)` no controller; não há checagem de roles.                            |
 
 
-### RESUMO DO FLUXO DE CRIAÇÃO DE UM EVENTO
+### 2.2.4. Resumo do fluxo de criação de um evento
 
 1. Cliente → envia JSON ou multipart/form-data (`EventDTO` + opcional `image`).
 2. EventController → recebe o DTO e, se for o caso, a imagem; valida com @Valid; escolhe o payload correto; e invoca `EventService`.
@@ -213,11 +213,11 @@ As interfaces `CategoryRepository` e `TagRepository` estendem `JpaRepository` e 
 
 ---
 
-## 1.3 Gerenciamento de Ingressos
+## 2.3. Gerenciamento de Ingressos
 
 O sistema Orbis também permite a venda e o gerenciamento dos ingressos.
 
-### CLASSES ENVOLVIDAS NO GERENCIAMENTO DE INGRESSOS
+### 2.3.1. Classes envolvidas no gerenciamento de ingressos
 
 A classe `Ticket` é a entidade de domínio que representa o ingresso, sendo a que faz o mapeamento dele para a tabela SQL TICKETS, armazenando, id, tipo de ingresso e preço, bem como as relações dessa tabela com evento (ManyToOne) e usuário (ManytoOne).
 
@@ -230,19 +230,19 @@ A classe `TicketService` é a responsável pela lógica da venda de ingressos. E
 A interface `TicketRepository` auxilia a classe `TicketService` na persistência de dados no repositório e adiciona um método para saber quantos ingressos já foram vendidos para um evento específico.
 
 
-### ENDPOINTS
+### 2.3.2. Endpoints
 
 - POST /events/{eventId}/tickets (venda de ingressos)
 
 
-### FLUXO RESUMIDO DA VENDA DE INGRESSOS
+### 2.3.3. Fluxo resumido da venda de ingressos
 1. Cliente → faz POST em /events/{eventId}/tickets?userId={userId}&type={type}.
 2. TicketController.sellTicket(...) → chama ticketService.processTicketSale(...).
 3. TicketService → busca Event e User no banco; conta ingressos já vendidos via ticketRepository.countByEventId(eventId); se ainda há vaga, instancia new Ticket(type, event, user); calcula preço (type.calculatePrice(event.getBaseTicketPrice())); e persiste com ticketRepository.save(...).
 4. TicketController → retorna 200 OK com mensagem de sucesso (ou erro com status apropriado).
 
 
-### REGRAS DE NEGÓCIO
+### 2.3.4. Regras de negócio
 
 | Regra                                                    | Descrição                                                                                                                                             | Localização / Implementação                                                                                              |
 |----------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|
