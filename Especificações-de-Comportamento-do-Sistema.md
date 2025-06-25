@@ -85,7 +85,7 @@ A classe `CustomUserDetailsService` implementa a interface Spring UserDetailsSer
   3. `userService.getUserByEmail(...)` para montar resposta.
 
 
-### Regras de Negócio da Autenticação
+### REGRAS DE NEGÓCIO DA AUTENTICAÇÃO
 
 | Regra                                   | Descrição                                                                                                                                        | Arquivo / Localização                                                                                                             |
 |-----------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
@@ -114,7 +114,7 @@ A classe `CustomUserDetailsService` implementa a interface Spring UserDetailsSer
 6. Controllers acessam SecurityContextHolder.getContext().getAuthentication() para saber quem é o usuário e suas roles.
 
 
-### Fluxo de Processamento
+### FLUXO DE PROCESSAMENTO DA AUTENTICAÇÃO
 
 1. **Cadastro**: `AuthController.signUp()` → `UserService.createUser()` → `AuthenticationManager` → gera e retorna JWT.  
 2. **Login**: `AuthController.signIn()` → autenticação via Spring Security → token gerado.  
