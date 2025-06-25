@@ -131,18 +131,29 @@ A classe `CustomUserDetailsService` implementa a interface Spring UserDetailsSer
 
 O sistema Orbis permite ao usuário criar, listar, consultar, atualizar e excluir eventos.
 
-### CLASSES E ARQUIVOS
+### CLASSES ENVOLVIDAS NO GERENCIAMENTO DE EVENTOS
 
-| Componente            | Localização                                                                                           |
-|-----------------------|-------------------------------------------------------------------------------------------------------|
-| **EventController**   | `backend/src/main/java/br/com/orbis/Orbis/controller/EventController.java`                            |
-| **EventService**      | `backend/src/main/java/br/com/orbis/Orbis/service/EventService.java`                                  |
-| **EventRepository**   | `backend/src/main/java/br/com/orbis/Orbis/repository/EventRepository.java`                            |
-| **EventDTO**          | `backend/src/main/java/br/com/orbis/Orbis/dto/EventDTO.java`                                          |
+A classe `Event` é uma entidade de domínio que representa o ingresso no sistema. É ela quem gera a tabela de eventos com seus atributos e relacionamentos (`@ManyToOne` com `User organizer`, `@ManyToMany` com `List<User> participants`, `@ManyToMany` com `List<Category>` e `@ManyToMany` com `List<Tag>`).
+
+A classe `EventController` é quem define todos os endpoints REST para as operações relacionadas aos eventos, como o CRUD (criar, ler, atualizar e excluir eventos), adicionar um participante, pesquisar um evento por organizador, etc. Ela também valida payloads, extrai partes multipart ou JSON puro, registra logs e traduz exceções (I/O, argumentos inválidos) em `ResponseEntity`.
+
+A classe `EventService` é quem lida com a lógica de negócio dos eventos. Ela é responsável por converter `EventDTO` na entidade `Event` e também por validar que apenas usuários com o role **ORGANIZER** possam criar, atualizar ou excluir eventos. Ela também executa a validação de regras como máximo de ingressos ou se um evento já existe, lançando as exceções pertinentes se for o caso. 
+
+Cabe destacar que essa classe e a interface `EventRepository` são responsáveis por fornecer a persistência e o resgate de informações relacionadas aos eventos no repositório. 
+
+A classe `EventDTO` é quem mapeia o payload de criação/atualização de eventos, com validações JSR-303 (`@NotBlank`, `@Future`, `@Positive`) sobre campos como `title`, `description`, `date`, `location`, `organizerId`, `maxTickets` e `baseTicketPrice`, garantindo que dados inválidos não alcancem o serviço.
 
 
 ### ENDPOINTS
 
+- `POST /events` (criação, suporta multipart/form-data e JSON);  
+- `GET /events` (listagem);  
+- `GET /events/{eventId}` (detalhes);  
+- `PUT /events/{eventId}` (atualização, aceita imagem);  
+- `DELETE /events/{eventId}` (exclusão);  
+- `GET /events/organizer/{organizerId}` (filtrar por organizador);  
+- `GET /events/search` (buscar por categoria/tag);  
+- `POST /events/{eventId}/participants` (adicionar participante).  
 
 
 ### REGRAS DE NEGÓCIO
@@ -151,3 +162,22 @@ O sistema Orbis permite ao usuário criar, listar, consultar, atualizar e exclui
 ---
 
 ## 1.3 Gerenciamento de Ingressos
+
+O sistema Orbis...
+
+### CLASSES ENVOLVIDAS NO GERENCIAMENTO DE INGRESSOS
+
+A classe `Ticket` é
+
+A classe `TicketController` é
+
+A classe `TicketService` é
+
+A interface `TicketRepository` é
+
+
+### ENDPOINTS
+
+
+
+### REGRAS DE NEGÓCIO
