@@ -1,0 +1,128 @@
+# 1. Especificações de Comportamento do Sistema
+
+Aqui você encontra uma descrição do comportamento esperado de cada funcionalidade do Orbis.
+
+
+## 1.1 Autenticação
+
+Objetiva garantir que apenas usuários legítimos tenham acesso aos recursos do sistema, conseguindo distinguir quem é quem e confirmar se o usuário é realmente quem afirma ser.
+
+A autenticação utiliza o padrão **JWT (JSON Web Token)**, tornando a aplicação **stateless** e permitindo que cada requisição carregue sua própria prova de identidade. O JWT é gerado, assinado e validado usando uma chave secreta configurada em variáveis de ambiente, garantindo:
+- **Assinatura**: apenas o servidor pode emitir tokens válidos.  
+- **Validade Temporal**: tokens expiram após tempo configurável.  
+- **Autocontenção**: contém informações mínimas (username, roles) para autorização sem consultas extras ao banco.
+
+### CLASSES ENVOLVIDAS NA AUTENTICAÇÃO
+
+A classe `AuthController` é responsável por fazer a autenticação Spring e por definir os endpoints `sign-in` (POST /api/auth/login) e `sign-up` (POST /api/auth/register).
+
+A classe `SecurityConfig` configura os filtros do Spring Security, inclusive o JWT, e define quais rotas (endpoints) são públicas e quais exigem autenticação. As rotas `/api/auth/**`, `/oauth2/**`, `/login/**` são públicas e liberadas para registro, login e OAuth2. OPTIONS é liberada em todas as rotas (preflight CORS) e o GET /events é permitido publicamente. Todas as outras rotas exigem autenticação via JWT.
+
+A classe `JwtTokenProvider` é responsável por gerar o token, validá-lo e extrair o nome de usuário do token.
+
+A classe `JwtAuthenticationFilter` estende `OncePerRequestFilter`, assegurando uma única execução por requisição. Ela auxilia o Spring Security na extração das credenciais presentes no header e a validar o token em cada requisição. Resumidamente, essa classe extrai o header `Authorization` e chama `validateToken(...)`. Em caso de sucesso, chama `getUsernameFromToken(...)`, usa o `username` para obter `UserDetails` via `CustomUserDetailsService`, constrói um `Authentication` e popula o `SecurityContext`.
+
+A classe `CustomUserDetailsService` implementa a interface Spring UserDetailsService. É responsável por buscar o `user` no banco através do e-mail e construir um objeto `UserDeatils` com senha criptografada e lista de GrantedAuthority a partir das roles.
+
+
+### ENDPOINTS DE CADASTRO E LOGIN
+
+1.  Sign-Up (Cadastro)
+
+- **URL**: `POST /api/auth/sign-up`  
+- **Request Body** (`SignUpRequest`):
+  ```json
+  {
+    "email": "user@example.com",
+    "password": "P@ssw0rd!",
+    "name": "Nome do Usuário"
+  }
+  ```
+- **Response**:
+  - **201 Created**  
+    ```json
+    {
+      "id": 1,
+      "name": "Nome do Usuário",
+      "role": "USER",
+      "token": "Bearer eyJhbGciOiJIUzUxMiJ9..."
+    }
+    ```
+  - **Location** header: `/api/users/{id}`
+- **Validações**:
+  - `@Valid` no DTO (`SignUpRequest`), usando `@NotBlank`, `@Email`, `@Size`.  
+  - Exceção `UserValidationException` para regras de negócio (email duplicado, senha fraca).  
+- **Erros**:
+  - **400 Bad Request**: falha de validação ou `UserValidationException`.  
+  - **500 Internal Server Error**: falha inesperada.
+
+2.  Sign-In (Login)
+
+- **URL**: `POST /api/auth/sign-in`  
+- **Request Body** (`SignInRequest`):
+  ```json
+  {
+    "email": "user@example.com",
+    "password": "P@ssw0rd!"
+  }
+  ```
+- **Response**:
+  - **200 OK**  
+    ```json
+    {
+      "token": "Bearer eyJhbGciOiJIUzUxMiJ9...",
+      "id": "1",
+      "name": "Nome do Usuário",
+      "role": "USER"
+    }
+    ```
+- **Erros**:
+  - **401 Unauthorized**: credenciais inválidas.  
+  - **500 Internal Server Error**: falha inesperada.  
+- **Fluxo Interno**:
+  1. `authenticationManager.authenticate(...)`.  
+  2. `JwtTokenProvider.generateToken(...)`.  
+  3. `userService.getUserByEmail(...)` para montar resposta.
+
+
+### Regras de Negócio da Autenticação
+
+| Regra                                   | Descrição                                                                                                                                        | Arquivo / Localização                                                                                                             |
+|-----------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
+| **Email deve ser único**                | Ao criar (sign-up), verifica se já existe usuário com o mesmo email e, em caso afirmativo, lança `UserValidationException`.                       | `backend/src/main/java/br/com/orbis/Orbis/service/UserService.java`<br/>(usa `UserRepository.existsByEmail(...)`)                  |
+| **Formato de email válido**             | O email enviado no cadastro e no login deve obedecer ao padrão definido pela anotação `@Email`.                                                  | Entidade `User` anotada com `@Email` em<br/>`backend/src/main/java/br/com/orbis/Orbis/model/User.java`                             |
+| **Senha atende critérios de complexidade** | A senha deve obedecer regex configurada em `application.yml` (`security.password.pattern`) e tamanho mínimo via `@Size`.                            | Propriedade `security.password.pattern` em<br/>`src/main/resources/application.yml`<br/>e anotações `@Size`/`@Pattern` na entidade |
+| **Criptografia de senhas**              | Senhas nunca são armazenadas em texto claro; são criptografadas com `BCryptPasswordEncoder`.                                                      | Bean `PasswordEncoder` em<br/>`backend/src/main/java/br/com/orbis/Orbis/security/SecurityConfig.java`                              |
+| **Autenticação via Spring Security**    | As credenciais (email+senha) são validadas pelo `AuthenticationManager`, que usa o `CustomUserDetailsService`.                                     | `authenticationManager.authenticate(...)` em<br/>`AuthController.signIn(...)`<br/>e<br/>`CustomUserDetailsService.loadUserByUsername(...)` |
+| **Geração de JWT assinado (HS512)**     | Após autenticar, gera um token contendo `sub`=email e expiração; assina com segredo decodificado de Base64.                                       | `JwtTokenProvider.generateToken(...)` em<br/>`backend/src/main/java/br/com/orbis/Orbis/security/JwtTokenProvider.java`             |
+| **Validação de JWT em todas requisições** | Cada endpoint protegido executa `JwtAuthenticationFilter`, que valida assinatura, expiração e formato do token.                                    | `JwtAuthenticationFilter#doFilterInternal(...)` em<br/>`backend/src/main/java/br/com/orbis/Orbis/security/JwtAuthenticationFilter.java` |
+| **Tempo de expiração configurável**     | O tempo de vida do token é ajustado pela propriedade `jwt.expiration-time` (ms).                                                                  | Chave `jwt.expiration-time` em<br/>`src/main/resources/application.properties` ou `application.yml`                               |
+| **Rotas públicas vs. protegidas**       | - `/api/auth/**`, `/oauth2/**`, `/login/**` e `OPTIONS /**` são liberados sem token.<br/>- `GET /events` é público.<br/>- Todo o restante exige JWT. | Definido em `securityFilterChain(HttpSecurity)` em<br/>`backend/src/main/java/br/com/orbis/Orbis/security/SecurityConfig.java`   |
+| **Estateless (sem sessão)**            | A aplicação não deve criar sessão HTTP; todo estado de autenticação é carregado via token em cada requisição.                                    | `sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)` em<br/>`SecurityConfig`                             |
+| **Tratamento uniforme de erros**        | - 400 Bad Request para falhas de validação de DTO<br/>- 401 Unauthorized para credenciais inválidas<br/>- 500 Internal Server Error para imprevistos | Capturas de `BadCredentialsException`, `UserValidationException` e `Exception` genérica em<br/>`AuthController`                 |
+| **População do contexto de segurança**  | Após validar o token, o `JwtAuthenticationFilter` cria um `Authentication` e o registra no `SecurityContextHolder`.                               | Dentro de `doFilterInternal(...)` em<br/>`JwtAuthenticationFilter`                                                                  |
+| **Carregamento de usuário para autorização** | Para qualquer token válido, recarrega o usuário (e suas roles) via `CustomUserDetailsService` para montar as authorities.                         | `CustomUserDetailsService.loadUserByUsername(String)` em<br/>`backend/src/main/java/br/com/orbis/Orbis/service/CustomUserDetailsService.java` |
+
+
+### FLUXO RESUMIDO DA AUTENTICAÇÃO
+
+1. Login chama AuthController.login() → autentica credenciais.
+2. Gera JWT e retorna ao cliente.
+3. Cliente armazena token (localStorage, mobile secure storage).
+4. Em cada chamada subsequente a um endpoint protegido, inclui header Authorization: Bearer <token>.
+5. JwtAuthenticationFilter intercepta, valida token e popula o contexto de segurança.
+6. Controllers acessam SecurityContextHolder.getContext().getAuthentication() para saber quem é o usuário e suas roles.
+
+
+### Fluxo de Processamento
+
+1. **Cadastro**: `AuthController.signUp()` → `UserService.createUser()` → `AuthenticationManager` → gera e retorna JWT.  
+2. **Login**: `AuthController.signIn()` → autenticação via Spring Security → token gerado.  
+3. **Uso de Token**: cliente envia header  
+   ```
+   Authorization: Bearer <token>
+   ```  
+4. **Validação**: `JwtAuthenticationFilter` intercepta, valida e popula `SecurityContextHolder`.  
+5. **Autorização**: controllers consultam `SecurityContextHolder.getAuthentication().getAuthorities()` para permitir ou negar acesso.
+
+---
